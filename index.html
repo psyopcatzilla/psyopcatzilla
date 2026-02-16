@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CATZILLA | $PSYOPCATZILLA MEME GENERATOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-pink: #ff00ff;
+    --neon-cyan: #00ffff;
+    --neon-yellow: #ffff00;
+    --neon-green: #00ff88;
+    --neon-orange: #ff6600;
+    --deep-purple: #1a0030;
+    --mid-purple: #2d0050;
+    --dark: #050010;
+    --rainbow1: #ff0080;
+    --rainbow2: #ff6600;
+    --rainbow3: #ffff00;
+    --rainbow4: #00ff88;
+    --rainbow5: #00ffff;
+    --rainbow6: #8800ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: #fff;
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* STARFIELD */
+  #starfield {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute; border-radius: 50%; background: white;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.1; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+
+  /* SCANLINES */
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+    pointer-events: none; z-index: 999; animation: scanline 10s linear infinite;
+  }
+  @keyframes scanline { from { background-position: 0 0; } to { background-position: 0 100vh; } }
+
+  /* GRID FLOOR */
+  .grid-floor {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 40vh;
+    background: linear-gradient(transparent, rgba(255,0,255,0.05));
+    background-image:
+      linear-gradient(rgba(255,0,255,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,255,0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transform: perspective(400px) rotateX(60deg);
+    transform-origin: bottom;
+    pointer-events: none; z-index: 0;
+    animation: gridPulse 2s ease-in-out infinite alternate;
+  }
+  @keyframes gridPulse { from { opacity: 0.4; } to { opacity: 0.8; } }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 20px 20px 0;
+    background: linear-gradient(180deg, rgba(0,0,30,0.95) 0%, transparent 100%);
+  }
+
+  .title-wrap {
+    position: relative; display: inline-block;
+  }
+
+  .main-title {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(4rem, 12vw, 9rem);
+    letter-spacing: 0.08em;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #ff0080 0%, #ff6600 20%, #ffff00 40%, #00ff88 60%, #00ffff 80%, #8800ff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,0,255,0.8)) drop-shadow(0 0 60px rgba(0,255,255,0.5));
+    animation: titlePulse 3s ease-in-out infinite alternate, rainbowShift 4s linear infinite;
+    background-size: 200% 200%;
+  }
+  @keyframes titlePulse {
+    from { filter: drop-shadow(0 0 20px rgba(255,0,255,0.6)) drop-shadow(0 0 40px rgba(0,255,255,0.4)); }
+    to { filter: drop-shadow(0 0 50px rgba(255,0,255,1)) drop-shadow(0 0 80px rgba(0,255,255,0.8)) drop-shadow(0 0 100px rgba(255,255,0,0.6)); }
+  }
+  @keyframes rainbowShift { from { background-position: 0% 0%; } to { background-position: 200% 0%; } }
+
+  .subtitle {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(0.5rem, 2vw, 0.9rem);
+    letter-spacing: 0.3em;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+    text-transform: uppercase;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.3; }
+    97% { opacity: 1; }
+    98% { opacity: 0.1; }
+    99% { opacity: 1; }
+  }
+
+  .ticker-bar {
+    background: linear-gradient(90deg, #ff0080, #ff6600, #ffff00, #00ff88, #00ffff, #8800ff, #ff0080);
+    background-size: 400%;
+    animation: tickerBg 3s linear infinite;
+    padding: 8px 0;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: #000;
+    letter-spacing: 0.2em;
+    overflow: hidden;
+    position: relative; z-index: 10;
+    margin-top: 10px;
+  }
+  @keyframes tickerBg { from { background-position: 0%; } to { background-position: 400%; } }
+  .ticker-inner {
+    display: inline-block;
+    animation: tickerScroll 20s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes tickerScroll { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+
+  /* MAIN CONTENT */
+  main {
+    position: relative; z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  /* MASCOT SECTION */
+  .mascot-section {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .mascot-img {
+    width: min(300px, 60vw);
+    filter: drop-shadow(0 0 30px rgba(255,0,255,0.9)) drop-shadow(0 0 60px rgba(0,255,255,0.6));
+    animation: float 3s ease-in-out infinite alternate, roar 6s ease-in-out infinite;
+  }
+  @keyframes float { from { transform: translateY(0px); } to { transform: translateY(-15px); } }
+  @keyframes roar {
+    0%, 80%, 100% { filter: drop-shadow(0 0 30px rgba(255,0,255,0.9)) drop-shadow(0 0 60px rgba(0,255,255,0.6)); }
+    85%, 95% { filter: drop-shadow(0 0 60px rgba(255,255,0,1)) drop-shadow(0 0 100px rgba(255,0,0,0.9)) drop-shadow(0 0 150px rgba(255,100,0,0.7)); }
+  }
+
+  /* COIN INFO */
+  .coin-info {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .coin-badge {
+    background: rgba(255,0,255,0.1);
+    border: 1px solid var(--neon-pink);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(255,0,255,0.3), inset 0 0 15px rgba(255,0,255,0.05);
+    transition: all 0.3s;
+  }
+  .coin-badge:hover { box-shadow: 0 0 30px rgba(255,0,255,0.8), inset 0 0 20px rgba(255,0,255,0.1); transform: scale(1.05); }
+  .coin-badge .label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    color: var(--neon-pink);
+    letter-spacing: 0.2em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .coin-badge .value {
+    font-family: 'Bangers', cursive;
+    font-size: 1.4rem;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px var(--neon-yellow);
+    letter-spacing: 0.05em;
+  }
+
+  .pump-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff0080, #ff6600);
+    color: #000;
+    font-family: 'Bangers', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    padding: 14px 35px;
+    border-radius: 6px;
+    text-decoration: none;
+    box-shadow: 0 0 25px rgba(255,0,128,0.7), 0 0 50px rgba(255,102,0,0.4);
+    animation: pumpPulse 1.5s ease-in-out infinite alternate;
+    transition: transform 0.2s;
+    border: none; cursor: pointer;
+  }
+  .pump-btn:hover { transform: scale(1.08); }
+  @keyframes pumpPulse {
+    from { box-shadow: 0 0 20px rgba(255,0,128,0.5), 0 0 40px rgba(255,102,0,0.3); }
+    to { box-shadow: 0 0 40px rgba(255,0,128,0.9), 0 0 80px rgba(255,102,0,0.7), 0 0 100px rgba(255,255,0,0.4); }
+  }
+
+  /* MEME GENERATOR */
+  .generator-panel {
+    background: rgba(10, 0, 30, 0.85);
+    border: 2px solid var(--neon-pink);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 0 40px rgba(255,0,255,0.3), 0 0 80px rgba(255,0,255,0.1), inset 0 0 40px rgba(255,0,255,0.05);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .generator-panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    animation: scanBeam 3s linear infinite;
+  }
+  @keyframes scanBeam { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 15px var(--neon-cyan);
+    letter-spacing: 0.2em;
+    margin-bottom: 25px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .panel-title span { color: var(--neon-pink); }
+
+  .gen-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+  @media (max-width: 700px) { .gen-layout { grid-template-columns: 1fr; } }
+
+  /* CONTROLS */
+  .controls-col { display: flex; flex-direction: column; gap: 18px; }
+
+  .control-group label {
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: var(--neon-pink);
+    letter-spacing: 0.25em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .control-group input[type="text"],
+  .control-group select,
+  .control-group input[type="range"] {
+    width: 100%;
+    background: rgba(255,0,255,0.07);
+    border: 1px solid rgba(255,0,255,0.4);
+    border-radius: 5px;
+    color: #fff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .control-group input[type="text"]:focus,
+  .control-group select:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0,255,255,0.4);
+  }
+  .control-group select option { background: #1a0030; }
+
+  .control-group input[type="range"] {
+    padding: 5px 0;
+    cursor: pointer;
+    accent-color: var(--neon-pink);
+  }
+
+  .color-row {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .color-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+    outline: none;
+  }
+  .color-btn:hover, .color-btn.active { border-color: #fff; transform: scale(1.2); box-shadow: 0 0 12px currentColor; }
+
+  .template-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .template-btn {
+    background: rgba(255,0,255,0.1);
+    border: 1px solid rgba(255,0,255,0.3);
+    color: var(--neon-cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 8px 4px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .template-btn:hover, .template-btn.active {
+    background: rgba(255,0,255,0.3);
+    border-color: var(--neon-pink);
+    color: var(--neon-yellow);
+    box-shadow: 0 0 10px rgba(255,0,255,0.5);
+  }
+
+  /* CANVAS */
+  .canvas-col {
+    display: flex; flex-direction: column; gap: 15px; align-items: center;
+  }
+
+  #memeCanvas {
+    width: 100%;
+    max-width: 420px;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 8px;
+    box-shadow: 0 0 30px rgba(0,255,255,0.4), 0 0 60px rgba(0,255,255,0.1);
+    display: block;
+    cursor: default;
+  }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  .action-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-generate {
+    background: linear-gradient(135deg, #ff0080, #8800ff);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255,0,128,0.6);
+  }
+  .btn-generate:hover { box-shadow: 0 0 35px rgba(255,0,128,0.9); transform: scale(1.05); }
+
+  .btn-download {
+    background: linear-gradient(135deg, #00ffff, #00ff88);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0,255,255,0.5);
+  }
+  .btn-download:hover { box-shadow: 0 0 35px rgba(0,255,255,0.9); transform: scale(1.05); }
+
+  .btn-random {
+    background: linear-gradient(135deg, #ffff00, #ff6600);
+    color: #000;
+    box-shadow: 0 0 20px rgba(255,255,0,0.5);
+  }
+  .btn-random:hover { box-shadow: 0 0 35px rgba(255,255,0,0.9); transform: scale(1.05); }
+
+  /* MEME GALLERY */
+  .gallery-section { margin-top: 10px; }
+  .gallery-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 15px var(--neon-yellow);
+    letter-spacing: 0.2em;
+    text-align: center;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .meme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .meme-card {
+    border: 1px solid rgba(255,0,255,0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(255,0,255,0.05);
+    position: relative;
+  }
+  .meme-card:hover {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 20px rgba(0,255,255,0.5);
+    transform: scale(1.04);
+  }
+  .meme-card img { width: 100%; display: block; }
+  .meme-card .card-label {
+    font-size: 0.55rem;
+    font-family: 'Orbitron', monospace;
+    color: var(--neon-cyan);
+    padding: 4px 6px;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 30px 20px 50px;
+    border-top: 1px solid rgba(255,0,255,0.2);
+  }
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.8;
+  }
+  .footer-text a { color: var(--neon-pink); text-decoration: none; }
+  .footer-text a:hover { text-shadow: 0 0 10px var(--neon-pink); }
+
+  .warning-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: rgba(255,255,0,0.6);
+    letter-spacing: 0.1em;
+    margin-top: 10px;
+    animation: flicker 5s infinite;
+  }
+
+  /* DECORATION ELEMENTS */
+  .corner-deco {
+    position: fixed;
+    width: 100px; height: 100px;
+    pointer-events: none; z-index: 5;
+  }
+  .corner-deco.tl { top: 10px; left: 10px; }
+  .corner-deco.tr { top: 10px; right: 10px; }
+  .corner-deco svg { width: 100%; height: 100%; opacity: 0.4; animation: cornerPulse 3s ease-in-out infinite alternate; }
+  @keyframes cornerPulse { from { opacity: 0.2; } to { opacity: 0.6; } }
+
+  /* FIRE PARTICLES */
+  .fire-container {
+    position: fixed; bottom: 0; left: 0; width: 100%; pointer-events: none; z-index: 1;
+  }
+  .fire-particle {
+    position: absolute; bottom: 0;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--neon-orange);
+    animation: fireRise var(--dur) ease-out infinite;
+    opacity: 0;
+  }
+  @keyframes fireRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    50% { opacity: 0.5; }
+    100% { transform: translateY(-200px) scale(0); opacity: 0; }
+  }
+
+  .upload-area {
+    border: 2px dashed rgba(255,0,255,0.4);
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .upload-area:hover { border-color: var(--neon-cyan); background: rgba(0,255,255,0.05); }
+  .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-area p { font-size: 0.7rem; color: rgba(255,255,255,0.6); pointer-events: none; }
+  .upload-area .upload-icon { font-size: 1.5rem; margin-bottom: 5px; pointer-events: none; }
+
+  .range-display {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .range-display span {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    color: var(--neon-yellow);
+    min-width: 35px; text-align: right;
+  }
+
+  @keyframes glitch {
+    0%, 100% { clip-path: none; transform: none; }
+    92% { clip-path: none; transform: none; }
+    93% { clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); transform: translateX(-5px); }
+    94% { clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); transform: translateX(5px); }
+    95% { clip-path: none; transform: none; }
+  }
+  .main-title { animation: titlePulse 3s ease-in-out infinite alternate, rainbowShift 4s linear infinite, glitch 8s infinite; }
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<canvas id="starfield"></canvas>
+
+<!-- GRID FLOOR -->
+<div class="grid-floor"></div>
+
+<!-- CORNER DECORATIONS -->
+<div class="corner-deco tl">
+  <svg viewBox="0 0 100 100" fill="none">
+    <path d="M0,0 L40,0 L40,5 L5,5 L5,40 L0,40 Z" fill="#ff00ff"/>
+    <path d="M0,0 L30,0 L30,5 L5,5 L5,30 L0,30 Z" fill="#00ffff" opacity="0.5"/>
+  </svg>
+</div>
+<div class="corner-deco tr">
+  <svg viewBox="0 0 100 100" fill="none">
+    <path d="M100,0 L60,0 L60,5 L95,5 L95,40 L100,40 Z" fill="#ff00ff"/>
+    <path d="M100,0 L70,0 L70,5 L95,5 L95,30 L100,30 Z" fill="#00ffff" opacity="0.5"/>
+  </svg>
+</div>
+
+<!-- FIRE PARTICLES -->
+<div class="fire-container" id="fireContainer"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="title-wrap">
+    <div class="main-title">CATZILLA</div>
+  </div>
+  <div class="subtitle">◈ $PSYOPCATZILLA · THE FURREN MOST DESTRUCTIVE PSYOP OF OUR TIME ◈</div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    🐱 $PSYOPCATZILLA IS COMING FOR YOUR BAGS 🔥 · THE FURREN MOST DESTRUCTIVE PSYOP OF OUR TIME 🌌 · BUY ON PUMP.FUN 🚀 · CATZILLA CANNOT BE STOPPED 😼 · GREATEST THREAT TO THE PETTY BURGER KING 👑 · JOIN THE PSYOP 🧠 · $PSYOPCATZILLA IS COMING FOR YOUR BAGS 🔥 · THE FURREN MOST DESTRUCTIVE PSYOP OF OUR TIME 🌌 · BUY ON PUMP.FUN 🚀 · CATZILLA CANNOT BE STOPPED 😼 · GREATEST THREAT TO THE PETTY BURGER KING 👑 · JOIN THE PSYOP 🧠 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- MASCOT + COIN INFO -->
+  <div class="mascot-section">
+    <img src="IMG_1979.jpeg" alt="CATZILLA" class="mascot-img" id="mascotImg" onerror="this.style.display='none'">
+  </div>
+
+  <div class="coin-info">
+    <div class="coin-badge">
+      <span class="label">Ticker</span>
+      <span class="value">$PSYOP</span>
+    </div>
+    <div class="coin-badge">
+      <span class="label">Chain</span>
+      <span class="value">SOLANA</span>
+    </div>
+    <div class="coin-badge">
+      <span class="label">Platform</span>
+      <span class="value">PUMP.FUN</span>
+    </div>
+    <div class="coin-badge">
+      <span class="label">Mission</span>
+      <span class="value">DESTROY EVERYTHING</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:35px;">
+    <a href="https://pump.fun/coin/9ksvsM5Uzvz9GnQ5B3geVqkSirmhVYdY7BKfhcsDpump" target="_blank" class="pump-btn">
+      🚀 BUY $PSYOPCATZILLA ON PUMP.FUN 🚀
+    </a>
+  </div>
+
+  <!-- MEME GENERATOR -->
+  <div class="generator-panel">
+    <div class="panel-title">⚡ MEME <span>GENERATOR</span> 9000 ⚡</div>
+
+    <div class="gen-layout">
+      <!-- CONTROLS -->
+      <div class="controls-col">
+
+        <div class="control-group">
+          <label>▸ Top Text</label>
+          <input type="text" id="topText" placeholder="CATZILLA SAYS..." maxlength="60">
+        </div>
+
+        <div class="control-group">
+          <label>▸ Bottom Text</label>
+          <input type="text" id="bottomText" placeholder="BUY $PSYOPCATZILLA" maxlength="60">
+        </div>
+
+        <div class="control-group">
+          <label>▸ Text Color</label>
+          <div class="color-row" id="colorRow">
+            <button class="color-btn active" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+            <button class="color-btn" data-color="#ffff00" style="background:#ffff00" title="Yellow"></button>
+            <button class="color-btn" data-color="#ff00ff" style="background:#ff00ff" title="Pink"></button>
+            <button class="color-btn" data-color="#00ffff" style="background:#00ffff" title="Cyan"></button>
+            <button class="color-btn" data-color="#ff6600" style="background:#ff6600" title="Orange"></button>
+            <button class="color-btn" data-color="#00ff88" style="background:#00ff88" title="Green"></button>
+            <button class="color-btn" data-color="#ff0000" style="background:#ff0000" title="Red"></button>
+            <button class="color-btn" data-color="rainbow" style="background:linear-gradient(135deg,#ff0080,#ffff00,#00ff88,#00ffff)" title="Rainbow"></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>▸ Font Size</label>
+          <div class="range-display">
+            <input type="range" id="fontSize" min="20" max="80" value="44" style="flex:1;margin-right:10px;">
+            <span id="fontSizeVal">44</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>▸ Background Style</label>
+          <select id="bgStyle">
+            <option value="space">Deep Space</option>
+            <option value="city">Neon City</option>
+            <option value="fire">Inferno</option>
+            <option value="matrix">Cyber Matrix</option>
+            <option value="void">Void Black</option>
+            <option value="rainbow">Rainbow Chaos</option>
+            <option value="uploaded">Use Uploaded Image</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>▸ Meme Template</label>
+          <div class="template-grid" id="templateGrid">
+            <button class="template-btn active" data-template="custom">CUSTOM</button>
+            <button class="template-btn" data-template="gm">GM FRENS</button>
+            <button class="template-btn" data-template="pump">TO THE MOON</button>
+            <button class="template-btn" data-template="fud">NO FUD</button>
+            <button class="template-btn" data-template="psyop">THE PSYOP</button>
+            <button class="template-btn" data-template="king">BURGER KING</button>
+            <button class="template-btn" data-template="ape">APE IN</button>
+            <button class="template-btn" data-template="ngmi">NGMI</button>
+            <button class="template-btn" data-template="wagmi">WAGMI</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>▸ Upload Custom Background</label>
+          <div class="upload-area">
+            <input type="file" id="bgUpload" accept="image/*">
+            <div class="upload-icon">📁</div>
+            <p>Drop image here or click to upload</p>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>▸ Overlay Opacity</label>
+          <div class="range-display">
+            <input type="range" id="overlayOpacity" min="0" max="100" value="50" style="flex:1;margin-right:10px;">
+            <span id="overlayVal">50%</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CANVAS + BUTTONS -->
+      <div class="canvas-col">
+        <canvas id="memeCanvas" width="500" height="500"></canvas>
+        <div class="btn-row">
+          <button class="action-btn btn-generate" onclick="generateMeme()">⚡ GENERATE</button>
+          <button class="action-btn btn-random" onclick="randomMeme()">🎲 RANDOM</button>
+          <button class="action-btn btn-download" onclick="downloadMeme()">⬇ DOWNLOAD</button>
+        </div>
+        <div style="font-family:'Share Tech Mono';font-size:0.65rem;color:rgba(255,255,255,0.3);text-align:center;line-height:1.6;">
+          Right-click canvas to save<br>
+          Share on X/Twitter with <span style="color:var(--neon-yellow)">#PSYOPCATZILLA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="gallery-section">
+    <div class="gallery-title">⊹ PSYOP MEME VAULT ⊹</div>
+    <div class="meme-grid" id="memeGallery">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-text">
+    CATZILLA · $PSYOPCATZILLA · THE FURREN MOST DESTRUCTIVE PSYOP OF OUR TIME<br>
+    <a href="https://pump.fun/coin/9ksvsM5Uzvz9GnQ5B3geVqkSirmhVYdY7BKfhcsDpump" target="_blank">pump.fun/coin/9ksvsM5Uzvz9GnQ5B3geVqkSirmhVYdY7BKfhcsDpump</a>
+  </div>
+  <div class="warning-text">
+    ⚠ NOT FINANCIAL ADVICE · DO YOUR OWN RESEARCH · CRYPTO IS VOLATILE · CATZILLA IS NOT RESPONSIBLE FOR YOUR BAGS ⚠
+  </div>
+</footer>
+
+<script>
+// ==============================
+// STARFIELD
+// ==============================
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; drawStars(); });
+  const stars = [];
+  for (let i = 0; i < 250; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.2,
+      speed: Math.random() * 0.3 + 0.05,
+      opacity: Math.random(),
+      hue: Math.random() < 0.1 ? Math.random() * 360 : null
+    });
+  }
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.opacity += (Math.random() - 0.5) * 0.05;
+      s.opacity = Math.max(0.1, Math.min(1, s.opacity));
+      s.y -= s.speed;
+      if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
+      ctx.save();
+      ctx.globalAlpha = s.opacity;
+      if (s.hue !== null) {
+        ctx.fillStyle = `hsl(${s.hue},100%,70%)`;
+      } else {
+        ctx.fillStyle = '#ffffff';
+      }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+})();
+
+// ==============================
+// FIRE PARTICLES
+// ==============================
+(function() {
+  const container = document.getElementById('fireContainer');
+  const colors = ['#ff6600','#ff0080','#ffff00','#ff3300'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'fire-particle';
+    const dur = (Math.random() * 2 + 1);
+    p.style.setProperty('--dur', dur + 's');
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.animationDelay = (Math.random() * 3) + 's';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width = p.style.height = (Math.random() * 5 + 2) + 'px';
+    container.appendChild(p);
+  }
+})();
+
+// ==============================
+// RANGE SLIDERS
+// ==============================
+document.getElementById('fontSize').addEventListener('input', function() {
+  document.getElementById('fontSizeVal').textContent = this.value;
+  generateMeme();
+});
+document.getElementById('overlayOpacity').addEventListener('input', function() {
+  document.getElementById('overlayVal').textContent = this.value + '%';
+  generateMeme();
+});
+
+// ==============================
+// COLOR BUTTONS
+// ==============================
+let selectedColor = '#ffffff';
+document.getElementById('colorRow').addEventListener('click', function(e) {
+  const btn = e.target.closest('.color-btn');
+  if (!btn) return;
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedColor = btn.dataset.color;
+  generateMeme();
+});
+
+// ==============================
+// TEXT INPUTS
+// ==============================
+['topText','bottomText','bgStyle'].forEach(id => {
+  document.getElementById(id).addEventListener('input', generateMeme);
+  document.getElementById(id).addEventListener('change', generateMeme);
+});
+
+// ==============================
+// TEMPLATES
+// ==============================
+const templates = {
+  custom: { top: '', bottom: '' },
+  gm: { top: 'GM FRENS', bottom: 'BUY $PSYOPCATZILLA' },
+  pump: { top: 'CATZILLA IS COMING', bottom: '🚀 TO THE MOON 🚀' },
+  fud: { top: 'FUD? WHERE?', bottom: 'CATZILLA EATS FUD' },
+  psyop: { top: 'THE FURREN MOST', bottom: 'DESTRUCTIVE PSYOP' },
+  king: { top: 'GREATEST THREAT TO', bottom: 'THE PETTY BURGER KING' },
+  ape: { top: 'APE IN NOW', bottom: 'OR NGMI FR FR' },
+  ngmi: { top: 'PAPER HANDS', bottom: 'NGMI 😭' },
+  wagmi: { top: 'DIAMOND PAWS 💎', bottom: 'WAGMI $PSYOP' }
+};
+
+document.getElementById('templateGrid').addEventListener('click', function(e) {
+  const btn = e.target.closest('.template-btn');
+  if (!btn) return;
+  document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = templates[btn.dataset.template];
+  if (t) {
+    document.getElementById('topText').value = t.top;
+    document.getElementById('bottomText').value = t.bottom;
+    generateMeme();
+  }
+});
+
+// ==============================
+// UPLOADED BG
+// ==============================
+let uploadedBg = null;
+let uploadedBgImg = null;
+
+document.getElementById('bgUpload').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    uploadedBg = ev.target.result;
+    uploadedBgImg = new Image();
+    uploadedBgImg.onload = () => {
+      document.getElementById('bgStyle').value = 'uploaded';
+      generateMeme();
+    };
+    uploadedBgImg.src = uploadedBg;
+  };
+  reader.readAsDataURL(file);
+});
+
+// ==============================
+// CATZILLA IMAGE
+// ==============================
+let catzillaImg = null;
+(function() {
+  catzillaImg = new Image();
+  catzillaImg.src = 'IMG_1979.jpeg';
+  catzillaImg.onload = () => generateMeme();
+  catzillaImg.onerror = () => { catzillaImg = null; generateMeme(); };
+})();
+
+// ==============================
+// MEME CANVAS GENERATOR
+// ==============================
+function drawBackground(ctx, w, h, style, opacity) {
+  ctx.save();
+
+  if (style === 'space') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#000018');
+    grad.addColorStop(0.4, '#0a0030');
+    grad.addColorStop(1, '#1a0050');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    // stars
+    for (let i = 0; i < 120; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      const r = Math.random() * 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.8 + 0.2})`;
+      ctx.fill();
+    }
+  } else if (style === 'city') {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#000020');
+    grad.addColorStop(0.6, '#0a0040');
+    grad.addColorStop(1, '#200060');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    // buildings
+    const bColors = ['#ff00ff22','#00ffff22','#ff00aa22'];
+    for (let i = 0; i < 15; i++) {
+      const bw = 30 + Math.random() * 60;
+      const bh = 80 + Math.random() * 200;
+      const bx = Math.random() * w;
+      ctx.fillStyle = bColors[i % 3];
+      ctx.fillRect(bx, h - bh, bw, bh);
+      // windows
+      ctx.fillStyle = Math.random() > 0.5 ? '#ff00ff55' : '#00ffff55';
+      for (let j = 0; j < 6; j++) {
+        for (let k = 0; k < 3; k++) {
+          if (Math.random() > 0.4) ctx.fillRect(bx + 5 + k * 12, h - bh + 10 + j * 25, 8, 15);
+        }
+      }
+    }
+    // grid floor
+    ctx.strokeStyle = 'rgba(255,0,255,0.3)';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < 15; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.7 + i * 15);
+      ctx.lineTo(w, h * 0.7 + i * 15);
+      ctx.stroke();
+    }
+  } else if (style === 'fire') {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0a0000');
+    grad.addColorStop(0.4, '#300000');
+    grad.addColorStop(0.7, '#600a00');
+    grad.addColorStop(1, '#ff2200');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    // fire glow
+    for (let i = 0; i < 8; i++) {
+      const rg = ctx.createRadialGradient(Math.random() * w, h * 0.8 + Math.random() * h * 0.2, 0, Math.random() * w, h, h * 0.6);
+      rg.addColorStop(0, 'rgba(255,100,0,0.4)');
+      rg.addColorStop(1, 'transparent');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }
+  } else if (style === 'matrix') {
+    ctx.fillStyle = '#000a00';
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = '12px "Share Tech Mono", monospace';
+    const chars = '01ネコ猫CATZILLAPSYOPＳＯＬ';
+    for (let i = 0; i < 50; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      ctx.fillStyle = `rgba(0,${Math.floor(Math.random() * 155 + 100)},0,${Math.random() * 0.8 + 0.2})`;
+      ctx.fillText(chars[Math.floor(Math.random() * chars.length)], x, y);
+    }
+  } else if (style === 'void') {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+    const rg = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+    rg.addColorStop(0, 'rgba(80,0,80,0.4)');
+    rg.addColorStop(1, 'transparent');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+  } else if (style === 'rainbow') {
+    for (let i = 0; i < h; i++) {
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      const hue = (i / h * 360 + Date.now() * 0.05) % 360;
+      grad.addColorStop(0, `hsl(${hue}, 100%, 15%)`);
+      grad.addColorStop(0.5, `hsl(${(hue+120)%360}, 100%, 20%)`);
+      grad.addColorStop(1, `hsl(${(hue+240)%360}, 100%, 15%)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, i, w, 1);
+    }
+  } else if (style === 'uploaded' && uploadedBgImg) {
+    const scale = Math.max(w / uploadedBgImg.width, h / uploadedBgImg.height);
+    const sw = uploadedBgImg.width * scale;
+    const sh = uploadedBgImg.height * scale;
+    ctx.drawImage(uploadedBgImg, (w - sw) / 2, (h - sh) / 2, sw, sh);
+    // dark overlay
+    ctx.fillStyle = `rgba(0,0,0,${opacity / 100})`;
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    // fallback space
+    ctx.fillStyle = '#050010';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.restore();
+}
+
+function drawMemeText(ctx, text, x, y, maxWidth, size, color, stroke, align) {
+  if (!text) return;
+  ctx.save();
+  ctx.font = `900 ${size}px Bangers, Impact, sans-serif`;
+  ctx.textAlign = align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.letterSpacing = '0.05em';
+
+  if (color === 'rainbow') {
+    // draw each char in rainbow
+    const chars = text.split('');
+    const totalW = ctx.measureText(text).width;
+    let cx = x - (align === 'center' ? totalW / 2 : 0);
+    chars.forEach((ch, i) => {
+      const hue = (i / chars.length * 360);
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = size / 8;
+      ctx.strokeText(ch, cx, y);
+      ctx.fillStyle = `hsl(${hue}, 100%, 60%)`;
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width;
+    });
+  } else {
+    // outline
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = size / 7;
+    ctx.lineJoin = 'round';
+    // word wrap
+    wrapText(ctx, text, x, y, maxWidth, size * 1.2, color, true);
+    wrapText(ctx, text, x, y, maxWidth, size * 1.2, color, false);
+  }
+
+  ctx.restore();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, color, isStroke) {
+  const words = text.split(' ');
+  let line = '';
+  const lines = [];
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      lines.push(line.trim());
+      line = words[n] + ' ';
+    } else {
+      line = testLine;
+    }
+  }
+  lines.push(line.trim());
+  const totalH = lines.length * lineHeight;
+  lines.forEach((l, i) => {
+    const ly = y + i * lineHeight - totalH / 2 + lineHeight / 2;
+    if (isStroke) {
+      ctx.strokeText(l, x, ly);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillText(l, x, ly);
+    }
+  });
+}
+
+function generateMeme() {
+  const canvas = document.getElementById('memeCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 500, H = 500;
+  canvas.width = W; canvas.height = H;
+
+  const topText = document.getElementById('topText').value.toUpperCase();
+  const bottomText = document.getElementById('bottomText').value.toUpperCase();
+  const bgStyle = document.getElementById('bgStyle').value;
+  const fontSize = parseInt(document.getElementById('fontSize').value);
+  const overlayOp = parseInt(document.getElementById('overlayOpacity').value);
+
+  // Background
+  drawBackground(ctx, W, H, bgStyle, overlayOp);
+
+  // Catzilla image overlay
+  if (catzillaImg && bgStyle !== 'uploaded') {
+    ctx.save();
+    const scale = Math.min(W / catzillaImg.width, H / catzillaImg.height) * 0.85;
+    const iw = catzillaImg.width * scale;
+    const ih = catzillaImg.height * scale;
+    const ix = (W - iw) / 2;
+    const iy = (H - ih) / 2 + 30;
+    // glow
+    ctx.shadowColor = 'rgba(255,0,255,0.8)';
+    ctx.shadowBlur = 40;
+    ctx.globalAlpha = 1;
+    ctx.drawImage(catzillaImg, ix, iy, iw, ih);
+    ctx.restore();
+
+    // dark gradient at top/bottom for text contrast
+    const topGrad = ctx.createLinearGradient(0, 0, 0, H * 0.3);
+    topGrad.addColorStop(0, 'rgba(0,0,0,0.7)');
+    topGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, H * 0.3);
+
+    const botGrad = ctx.createLinearGradient(0, H * 0.7, 0, H);
+    botGrad.addColorStop(0, 'transparent');
+    botGrad.addColorStop(1, 'rgba(0,0,0,0.7)');
+    ctx.fillStyle = botGrad;
+    ctx.fillRect(0, H * 0.7, W, H * 0.3);
+  }
+
+  // Watermark
+  ctx.save();
+  ctx.font = '700 13px Orbitron, monospace';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('$PSYOPCATZILLA · pump.fun', W - 10, H - 8);
+  ctx.restore();
+
+  // TEXT
+  const pad = 25;
+  if (topText) drawMemeText(ctx, topText, W / 2, fontSize * 0.7 + pad, W - pad * 2, fontSize, selectedColor, true, 'center');
+  if (bottomText) drawMemeText(ctx, bottomText, W / 2, H - fontSize * 0.7 - pad, W - pad * 2, fontSize, selectedColor, true, 'center');
+}
+
+// ==============================
+// RANDOM MEME
+// ==============================
+const randomTexts = [
+  ['CATZILLA IS COMING', 'FOR YOUR SOL 😈'],
+  ['WHEN CATZILLA', 'IS YOUR FURSONA'],
+  ['ME AFTER BUYING', '$PSYOPCATZILLA 🚀'],
+  ['FUD? NAH.', 'CATZILLA EATS FUD'],
+  ['NOT FINANCIAL', 'ADVICE (APE IN)'],
+  ['MY PORTFOLIO', 'IS NOT OKAY'],
+  ['THE PSYOP', 'IS WORKING 😼'],
+  ['BEARISH?', 'CATZILLA SAYS NO'],
+  ['DIAMOND PAWS 💎', 'WAGMI'],
+  ['ONE DOES NOT SIMPLY', 'SELL $PSYOP'],
+  ['WATCHING SOL PUMP', 'WHILE HOLDING PSYOP'],
+  ['THE BURGER KING', 'HAS BEEN WARNED'],
+];
+const bgStyles = ['space','city','fire','matrix','void','rainbow'];
+
+function randomMeme() {
+  const t = randomTexts[Math.floor(Math.random() * randomTexts.length)];
+  document.getElementById('topText').value = t[0];
+  document.getElementById('bottomText').value = t[1];
+  document.getElementById('bgStyle').value = bgStyles[Math.floor(Math.random() * bgStyles.length)];
+  const colorBtns = document.querySelectorAll('.color-btn');
+  const randColor = colorBtns[Math.floor(Math.random() * colorBtns.length)];
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  randColor.classList.add('active');
+  selectedColor = randColor.dataset.color;
+  generateMeme();
+}
+
+// ==============================
+// DOWNLOAD
+// ==============================
+function downloadMeme() {
+  const canvas = document.getElementById('memeCanvas');
+  const link = document.createElement('a');
+  link.download = 'catzilla-meme-psyopcatzilla.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+
+  // flash effect
+  canvas.style.boxShadow = '0 0 80px rgba(255,255,0,1)';
+  setTimeout(() => { canvas.style.boxShadow = ''; }, 400);
+}
+
+// ==============================
+// GALLERY - preset memes
+// ==============================
+function populateGallery() {
+  const gallery = document.getElementById('memeGallery');
+  const presets = [
+    { top: 'CATZILLA IS COMING', bottom: 'FOR YOUR SOL 😈', bg: 'space', color: '#ffff00' },
+    { top: 'THE PSYOP', bottom: 'IS WORKING 😼', bg: 'city', color: '#ff00ff' },
+    { top: 'APE IN NOW', bottom: 'OR NGMI FR FR', bg: 'fire', color: '#ff6600' },
+    { top: 'DIAMOND PAWS 💎', bottom: 'WAGMI $PSYOP', bg: 'matrix', color: '#00ff88' },
+    { top: 'FUD? WHERE?', bottom: 'CATZILLA EATS FUD', bg: 'void', color: '#00ffff' },
+    { top: 'GREATEST THREAT', bottom: 'TO BURGER KING', bg: 'rainbow', color: 'rainbow' },
+  ];
+
+  presets.forEach(preset => {
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = 500; offCanvas.height = 500;
+    const octx = offCanvas.getContext('2d');
+    selectedColor = preset.color;
+    drawBackground(octx, 500, 500, preset.bg, 50);
+    if (catzillaImg) {
+      const scale = Math.min(500 / catzillaImg.width, 500 / catzillaImg.height) * 0.85;
+      const iw = catzillaImg.width * scale, ih = catzillaImg.height * scale;
+      octx.drawImage(catzillaImg, (500-iw)/2, (500-ih)/2+30, iw, ih);
+      const tg = octx.createLinearGradient(0,0,0,150); tg.addColorStop(0,'rgba(0,0,0,0.7)'); tg.addColorStop(1,'transparent');
+      octx.fillStyle=tg; octx.fillRect(0,0,500,150);
+      const bg2 = octx.createLinearGradient(0,350,0,500); bg2.addColorStop(0,'transparent'); bg2.addColorStop(1,'rgba(0,0,0,0.7)');
+      octx.fillStyle=bg2; octx.fillRect(0,350,500,150);
+    }
+    octx.save();
+    octx.font='700 11px Orbitron,monospace'; octx.fillStyle='rgba(255,255,255,0.3)';
+    octx.textAlign='right'; octx.textBaseline='bottom';
+    octx.fillText('$PSYOPCATZILLA', 495, 495);
+    octx.restore();
+    if (preset.top) drawMemeText(octx, preset.top.toUpperCase(), 250, 40, 460, 44, preset.color, true, 'center');
+    if (preset.bottom) drawMemeText(octx, preset.bottom.toUpperCase(), 250, 460, 460, 44, preset.color, true, 'center');
+
+    const card = document.createElement('div');
+    card.className = 'meme-card';
+    const img = document.createElement('img');
+    img.src = offCanvas.toDataURL();
+    const lbl = document.createElement('div');
+    lbl.className = 'card-label';
+    lbl.textContent = preset.top.slice(0,15);
+    card.appendChild(img);
+    card.appendChild(lbl);
+    card.addEventListener('click', () => {
+      document.getElementById('topText').value = preset.top;
+      document.getElementById('bottomText').value = preset.bottom;
+      document.getElementById('bgStyle').value = preset.bg;
+      selectedColor = preset.color;
+      document.querySelectorAll('.color-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.color === preset.color);
+      });
+      generateMeme();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    gallery.appendChild(card);
+    selectedColor = '#ffffff'; // reset
+  });
+}
+
+// ==============================
+// INIT
+// ==============================
+window.addEventListener('load', () => {
+  generateMeme();
+  // Gallery needs catzilla image
+  if (catzillaImg && catzillaImg.complete && catzillaImg.naturalWidth > 0) {
+    populateGallery();
+  } else if (catzillaImg) {
+    catzillaImg.addEventListener('load', populateGallery);
+  } else {
+    populateGallery();
+  }
+});
+
+// Re-render on any input
+['topText','bottomText'].forEach(id => {
+  document.getElementById(id).addEventListener('keyup', generateMeme);
+});
+</script>
+</body>
+</html>
